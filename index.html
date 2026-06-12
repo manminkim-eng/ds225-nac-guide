@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Synology DS225+ NAS 구축 설명서 | MANMIN Engineering</title>
+<meta name="description" content="초보자를 위한 시놀로지 DS225+ NAS 설치 가이드 - WD Red Plus 4TB 2개 장착, 원격접속, 모바일 열람, 4TB 2개 USB 백업 환경 구축 완전판">
+
+<!-- Open Graph / 공유 링크 카드 (네이버·카카오·페이스북) -->
+<!-- ↓↓↓ 아래 두 URL의 저장소명(ds225-nas-guide)을 본인 실제 저장소명으로 바꾸세요 ↓↓↓ -->
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="MANMIN Engineering">
+<meta property="og:title" content="시놀로지 DS225+ NAS 설치 설명서 (초보자 완전판)">
+<meta property="og:description" content="그림으로 따라 하는 14단계 - 작업용/백업용 분리, 주1회 자동 백업, USB 외장 2차백업, 원격·모바일 접속까지">
+<meta property="og:image" content="https://manminkim-eng.github.io/ds225-nas-guide/og-image.png">
+<meta property="og:url" content="https://manminkim-eng.github.io/ds225-nas-guide/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="시놀로지 DS225+ NAS 설치 설명서 (초보자 완전판)">
+<meta name="twitter:image" content="https://manminkim-eng.github.io/ds225-nas-guide/og-image.png">
+<link rel="preconnect" href="https://cdn.jsdelivr.net">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css">
+<style>
+  :root{
+    --navy:#2D3A8C; --navy-d:#1F2A6B; --gold:#F4A261; --gold-d:#E08A3C;
+    --bg:#F8F9FA; --text:#1A1A2E; --muted:#5A6072; --line:#E3E6EF;
+    --ok:#1F9D6B; --warn:#D9534F; --warnbg:#FDECEA; --okbg:#E8F6EF; --tipbg:#FFF6EC;
+    --card-radius:12px; --card-pad:24px; --shadow:0 4px 20px rgba(0,0,0,0.08);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Pretendard',-apple-system,sans-serif;background:var(--bg);
+    color:var(--text);line-height:1.7;font-size:16px;-webkit-font-smoothing:antialiased}
+
+  /* ── 표지 ── */
+  .cover{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-d) 70%);
+    color:#fff;padding:64px 24px 56px;text-align:center;position:relative;overflow:hidden}
+  .cover::after{content:"";position:absolute;right:-80px;bottom:-80px;width:320px;height:320px;
+    background:radial-gradient(circle,rgba(244,162,97,.28),transparent 70%);border-radius:50%}
+  .cover .eyebrow{display:inline-block;border:1px solid rgba(244,162,97,.6);color:var(--gold);
+    font-size:13px;font-weight:600;letter-spacing:.12em;padding:6px 16px;border-radius:99px;margin-bottom:22px}
+  .cover h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin-bottom:14px}
+  .cover h1 .hl{color:var(--gold)}
+  .cover p.sub{font-size:16px;color:#C7CCE5;max-width:640px;margin:0 auto 26px}
+  .cover .specbar{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:8px}
+  .cover .specbar span{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+    border-radius:8px;padding:8px 14px;font-size:13px;color:#E6E9F7}
+  .cover .meta{margin-top:28px;font-size:12.5px;color:#9AA0C4}
+
+  /* ── 레이아웃 ── */
+  .wrap{max-width:920px;margin:0 auto;padding:0 20px}
+  section.block{background:#fff;border-radius:var(--card-radius);box-shadow:var(--shadow);
+    padding:32px var(--card-pad);margin:22px auto;max-width:920px}
+  h2.sec{font-size:24px;font-weight:800;color:var(--navy);letter-spacing:-.01em;
+    display:flex;align-items:center;gap:12px;margin-bottom:6px;scroll-margin-top:16px}
+  h2.sec .num{flex:0 0 auto;width:38px;height:38px;background:var(--navy);color:#fff;border-radius:10px;
+    display:flex;align-items:center;justify-content:center;font-size:17px;font-weight:800}
+  .sec-desc{color:var(--muted);font-size:14.5px;margin:8px 0 22px;padding-left:50px}
+  h3.sub{font-size:17.5px;font-weight:700;color:var(--text);margin:26px 0 12px;
+    padding-left:12px;border-left:4px solid var(--gold)}
+  p{margin:10px 0}
+  a{color:var(--navy);font-weight:600}
+
+  /* ── 목차 ── */
+  .toc{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:6px}
+  .toc a{display:flex;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);
+    border-radius:10px;padding:12px 14px;text-decoration:none;color:var(--text);font-size:14.5px;
+    font-weight:600;transition:.15s}
+  .toc a:hover{border-color:var(--gold);background:var(--tipbg);transform:translateX(2px)}
+  .toc a b{flex:0 0 auto;width:26px;height:26px;background:var(--navy);color:#fff;border-radius:7px;
+    display:flex;align-items:center;justify-content:center;font-size:13px}
+
+  /* ── 박스 ── */
+  .box{border-radius:10px;padding:16px 18px;margin:16px 0;font-size:14.5px}
+  .box .bt{font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:6px}
+  .box.warn{background:var(--warnbg);border:1px solid #F1B0AE}
+  .box.warn .bt{color:var(--warn)}
+  .box.ok{background:var(--okbg);border:1px solid #B6E3CE}
+  .box.ok .bt{color:var(--ok)}
+  .box.tip{background:var(--tipbg);border:1px solid #F6D6AE}
+  .box.tip .bt{color:var(--gold-d)}
+  .box.note{background:#EEF1FB;border:1px solid #CBD3F0}
+  .box.note .bt{color:var(--navy)}
+
+  /* ── 표 ── */
+  .tbl{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px;overflow:hidden;
+    border-radius:10px;border:1px solid var(--line)}
+  .tbl th,.tbl td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+  .tbl th{background:var(--navy);color:#fff;font-weight:700;font-size:13.5px}
+  .tbl tr:nth-child(even) td{background:#FAFBFE}
+  .tbl tr:last-child td{border-bottom:none}
+  .tbl td.c,.tbl th.c{text-align:center}
+  .tag{display:inline-block;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px}
+  .tag.g{background:var(--okbg);color:var(--ok)}
+  .tag.o{background:var(--tipbg);color:var(--gold-d)}
+  .tag.r{background:var(--warnbg);color:var(--warn)}
+
+  /* ── 단계 ── */
+  .steps{counter-reset:st;margin:14px 0}
+  .step{position:relative;padding:14px 16px 14px 56px;background:var(--bg);border:1px solid var(--line);
+    border-radius:10px;margin-bottom:12px}
+  .step::before{counter-increment:st;content:counter(st);position:absolute;left:14px;top:14px;
+    width:30px;height:30px;background:var(--gold);color:#fff;border-radius:8px;font-weight:800;
+    display:flex;align-items:center;justify-content:center;font-size:15px}
+  .step .stt{font-weight:700;color:var(--navy);margin-bottom:3px}
+  .step.big{padding-top:18px;padding-bottom:18px}
+
+  /* ── SVG figure ── */
+  figure{margin:20px 0;text-align:center}
+  figure svg{max-width:100%;height:auto;border:1px solid var(--line);border-radius:12px;background:#fff}
+  figcaption{font-size:13px;color:var(--muted);margin-top:8px;font-weight:600}
+
+  ul.clean{list-style:none;margin:10px 0}
+  ul.clean li{position:relative;padding-left:24px;margin:7px 0;font-size:14.5px}
+  ul.clean li::before{content:"";position:absolute;left:4px;top:9px;width:8px;height:8px;
+    background:var(--gold);border-radius:2px;transform:rotate(45deg)}
+  ul.check li::before{content:"✓";background:none;color:var(--ok);font-weight:800;left:2px;top:0;
+    width:auto;height:auto;transform:none;font-size:15px}
+
+  kbd{background:#fff;border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;
+    padding:1px 7px;font-size:12.5px;font-weight:700;color:var(--navy);font-family:inherit}
+  code{background:#EEF1FB;color:var(--navy);padding:1px 7px;border-radius:5px;font-size:13.5px;
+    font-family:'Pretendard',monospace;font-weight:600}
+
+  /* ── 푸터 ── */
+  footer{background:var(--navy-d);color:#C7CCE5;text-align:center;padding:30px 20px;margin-top:30px;font-size:13px}
+  footer .brand{color:var(--gold);font-weight:800;font-size:15px;margin-bottom:6px}
+  footer a{color:#fff}
+
+  /* ── 반응형 ── */
+  @media(max-width:760px){
+    body{font-size:15px}
+    .cover h1{font-size:26px}
+    .toc{grid-template-columns:1fr}
+    section.block{padding:24px 18px;border-radius:0;margin:14px 0}
+    .sec-desc{padding-left:0}
+    h2.sec{font-size:20px}
+    .tbl{font-size:12.5px}
+    .tbl th,.tbl td{padding:8px 9px}
+  }
+
+  /* ── 인쇄(A4) ── */
+  @media print{
+    body{background:#fff;font-size:11pt}
+    .cover{padding:30px 20px}
+    .cover::after{display:none}
+    section.block{box-shadow:none;border:1px solid #ccc;page-break-inside:avoid;margin:10px 0}
+    .toc,.topbtn{display:none}
+    figure svg{border:1px solid #ccc}
+    a{color:var(--text);text-decoration:none}
+    @page{margin:14mm}
+  }
+  .topbtn{position:fixed;right:18px;bottom:18px;background:var(--navy);color:#fff;border:none;
+    width:46px;height:46px;border-radius:50%;font-size:20px;cursor:pointer;box-shadow:var(--shadow);z-index:50}
+</style>
+</head>
+<body>
+
+<!-- ════ 표지 ════ -->
+<header class="cover">
+  <span class="eyebrow">MANMIN ENGINEERING · 홈서버 구축 가이드</span>
+  <h1>시놀로지 <span class="hl">DS225+</span> NAS<br>처음부터 끝까지 따라 하는 설치 설명서</h1>
+  <p class="sub">집에 설치하고 · 사무실에서 접속하고 · 모바일로 열람하고 · 4TB 2개로 백업까지.
+    NAS를 처음 만지는 분도 그림만 따라 하면 완성됩니다.</p>
+  <div class="specbar">
+    <span>📦 DS225+ (2베이)</span>
+    <span>💽 작업용 4TB + 백업용 4TB</span>
+    <span>🔄 주 1회 자동 버전백업</span>
+    <span>🔌 USB 외장 4TB × 2 (2차백업)</span>
+    <span>🌐 원격·모바일 접속</span>
+  </div>
+  <div class="meta">작성: MANMIN Engineering Platform · 기준 DSM 7.3 (2025.10) · 2026.06</div>
+</header>
+
+<!-- ════ 목차 ════ -->
+<section class="block">
+  <h2 class="sec"><span class="num">📋</span>전체 목차</h2>
+  <p class="sec-desc">총 14개 장. 위에서부터 순서대로 따라 하면 됩니다. 각 장 제목을 누르면 바로 이동합니다.</p>
+  <nav class="toc">
+    <a href="#c0"><b>0</b>한눈에 보는 전체 구성</a>
+    <a href="#c1"><b>1</b>준비물 체크리스트</a>
+    <a href="#c2"><b>2</b>⚠️ 꼭 알아야 할 호환성</a>
+    <a href="#c3"><b>3</b>하드디스크 장착</a>
+    <a href="#c4"><b>4</b>전원·네트워크 연결</a>
+    <a href="#c5"><b>5</b>DSM 설치 (운영체제)</a>
+    <a href="#c6"><b>6</b>저장소(RAID 1) 구성</a>
+    <a href="#c7"><b>7</b>공유폴더·사용자 설정</a>
+    <a href="#c8"><b>8</b>사무실 원격 접속</a>
+    <a href="#c9"><b>9</b>모바일 앱 열람</a>
+    <a href="#c10"><b>10</b>⭐ 백업 환경 구축</a>
+    <a href="#c11"><b>11</b>3-2-1 백업 개념</a>
+    <a href="#c12"><b>12</b>보안 설정</a>
+    <a href="#c13"><b>13</b>유지관리·FAQ</a>
+  </nav>
+</section>
+
+<!-- ════ 0. 전체 구성 ════ -->
+<section class="block" id="c0">
+  <h2 class="sec"><span class="num">0</span>한눈에 보는 전체 구성</h2>
+  <p class="sec-desc">우리가 만들 시스템의 큰 그림입니다. 집의 NAS 한 대가 중심이고, 인터넷을 통해 사무실 PC와 휴대폰이 접속하며, 옆에 붙은 USB 외장하드가 백업을 담당합니다.</p>
+
+  <figure>
+  <svg viewBox="0 0 880 500" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="전체 시스템 구성도">
+    <defs>
+      <linearGradient id="gNavy" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#3A48A8"/><stop offset="1" stop-color="#2D3A8C"/>
+      </linearGradient>
+      <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#5A6072"/>
+      </marker>
+      <marker id="arrowG" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto">
+        <path d="M0,0 L8,3 L0,6 Z" fill="#E08A3C"/>
+      </marker>
+    </defs>
+
+    <!-- 집 영역 -->
+    <rect x="18" y="36" width="420" height="448" rx="16" fill="#F8F9FA" stroke="#CBD3F0" stroke-width="2" stroke-dasharray="7 5"/>
+    <text x="38" y="64" font-family="Pretendard" font-size="15" font-weight="800" fill="#2D3A8C">🏠 집 (서재/컴퓨터 주변)</text>
+
+    <!-- NAS 본체 -->
+    <rect x="48" y="92" width="180" height="180" rx="12" fill="url(#gNavy)"/>
+    <text x="138" y="118" text-anchor="middle" font-family="Pretendard" font-size="14" font-weight="800" fill="#fff">DS225+ NAS</text>
+    <!-- 디스크1 작업용 -->
+    <rect x="64" y="132" width="148" height="52" rx="6" fill="#1F2A6B" stroke="#5566C8"/>
+    <text x="138" y="153" text-anchor="middle" font-family="Pretendard" font-size="11.5" font-weight="800" fill="#fff">디스크1 · 작업용</text>
+    <text x="138" y="171" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#F4A261">WD Red Plus 4TB</text>
+    <!-- 디스크2 백업용 -->
+    <rect x="64" y="200" width="148" height="52" rx="6" fill="#1F2A6B" stroke="#E08A3C"/>
+    <text x="138" y="221" text-anchor="middle" font-family="Pretendard" font-size="11.5" font-weight="800" fill="#fff">디스크2 · 백업용</text>
+    <text x="138" y="239" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#F4A261">WD Red Plus 4TB</text>
+    <!-- 작업->백업 화살표 (NAS 내부 1차) -->
+    <path d="M226 158 C 250 158, 250 226, 226 226" fill="none" stroke="#F4A261" stroke-width="2.5" marker-end="url(#arrowG)"/>
+    <text x="262" y="186" font-family="Pretendard" font-size="9" font-weight="700" fill="#E08A3C">① 1차백업</text>
+    <text x="262" y="200" font-family="Pretendard" font-size="8.5" fill="#5A6072">주1회 자동</text>
+
+    <!-- USB 외장 (2차) -->
+    <rect x="300" y="120" width="118" height="130" rx="10" fill="#fff" stroke="#E08A3C" stroke-width="2.5"/>
+    <text x="359" y="144" text-anchor="middle" font-family="Pretendard" font-size="11.5" font-weight="800" fill="#E08A3C">USB 외장</text>
+    <rect x="314" y="156" width="90" height="20" rx="3" fill="#FFF6EC" stroke="#F6D6AE"/>
+    <text x="359" y="170" text-anchor="middle" font-family="Pretendard" font-size="9.5" fill="#E08A3C">4TB 백업①</text>
+    <rect x="314" y="182" width="90" height="20" rx="3" fill="#FFF6EC" stroke="#F6D6AE"/>
+    <text x="359" y="196" text-anchor="middle" font-family="Pretendard" font-size="9.5" fill="#E08A3C">4TB 백업②</text>
+    <text x="359" y="222" text-anchor="middle" font-family="Pretendard" font-size="9" font-weight="700" fill="#5A6072">② 2차백업</text>
+    <text x="359" y="236" text-anchor="middle" font-family="Pretendard" font-size="8.5" fill="#5A6072">주1회·오프라인</text>
+    <!-- NAS -> USB 화살표 -->
+    <line x1="228" y1="150" x2="298" y2="150" stroke="#E08A3C" stroke-width="2.5" marker-end="url(#arrowG)"/>
+
+    <!-- 공유기 -->
+    <rect x="48" y="396" width="180" height="56" rx="10" fill="#fff" stroke="#CBD3F0" stroke-width="2"/>
+    <text x="138" y="420" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="700" fill="#2D3A8C">📶 인터넷 공유기</text>
+    <text x="138" y="438" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#5A6072">(KT/SK/LG 등)</text>
+    <line x1="138" y1="272" x2="138" y2="394" stroke="#5A6072" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="150" y="340" font-family="Pretendard" font-size="9" fill="#5A6072">랜선</text>
+
+    <!-- 인터넷 클라우드 -->
+    <ellipse cx="548" cy="330" rx="58" ry="40" fill="#EEF1FB" stroke="#2D3A8C" stroke-width="2"/>
+    <text x="548" y="328" text-anchor="middle" font-family="Pretendard" font-size="14" font-weight="800" fill="#2D3A8C">인터넷</text>
+    <text x="548" y="346" text-anchor="middle" font-family="Pretendard" font-size="9.5" fill="#5A6072">QuickConnect</text>
+    <line x1="228" y1="424" x2="496" y2="342" stroke="#5A6072" stroke-width="2" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+
+    <!-- 사무실 PC -->
+    <rect x="660" y="150" width="200" height="110" rx="12" fill="#fff" stroke="#CBD3F0" stroke-width="2"/>
+    <text x="760" y="182" text-anchor="middle" font-family="Pretendard" font-size="14" font-weight="800" fill="#2D3A8C">🏢 사무실 PC</text>
+    <text x="760" y="206" text-anchor="middle" font-family="Pretendard" font-size="11" fill="#5A6072">네트워크 드라이브 /</text>
+    <text x="760" y="222" text-anchor="middle" font-family="Pretendard" font-size="11" fill="#5A6072">Synology Drive 동기화</text>
+    <text x="760" y="242" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#1F9D6B" font-weight="700">설계도면·문서 작업</text>
+    <line x1="606" y1="312" x2="690" y2="262" stroke="#5A6072" stroke-width="2" marker-end="url(#arrow)"/>
+
+    <!-- 모바일 -->
+    <rect x="708" y="350" width="84" height="130" rx="14" fill="#fff" stroke="#CBD3F0" stroke-width="2"/>
+    <rect x="718" y="365" width="64" height="95" rx="4" fill="#EEF1FB"/>
+    <text x="750" y="402" text-anchor="middle" font-family="Pretendard" font-size="14" font-weight="800" fill="#2D3A8C">📱</text>
+    <text x="750" y="422" text-anchor="middle" font-family="Pretendard" font-size="9" fill="#2D3A8C">모바일</text>
+    <text x="750" y="437" text-anchor="middle" font-family="Pretendard" font-size="8" fill="#5A6072">열람·사진</text>
+    <circle cx="750" cy="470" r="5" fill="#CBD3F0"/>
+    <line x1="590" y1="360" x2="706" y2="410" stroke="#5A6072" stroke-width="2" marker-end="url(#arrow)"/>
+  </svg>
+  <figcaption>그림 0. 전체 시스템 구성 — 작업용 디스크가 중심, NAS 내부(①)와 USB 외장(②)으로 2겹 백업, 인터넷으로 사무실·모바일 접속</figcaption>
+  </figure>
+
+  <div class="box note">
+    <div class="bt">💡 이 그림의 핵심 4가지</div>
+    <ul class="clean" style="margin:4px 0">
+      <li><b>디스크1(작업용 4TB)</b>이 평소 작업하는 메인 공간입니다. 사무실·모바일에서 접속해 쓰는 곳이 바로 여기입니다.</li>
+      <li><b>디스크2(백업용 4TB)</b>로 작업용 데이터를 <u>주 1회 자동</u> 복사합니다(①). 버전 관리가 되어 실수 삭제·랜섬웨어 시 이전 상태로 되돌릴 수 있습니다.</li>
+      <li><b>USB 외장 4TB 2개</b>로 한 겹 더 백업합니다(②). NAS 자체가 고장·도난·화재를 당해도 데이터가 살아남는 최종 안전망입니다.</li>
+      <li><b>인터넷(QuickConnect)</b> 덕분에 복잡한 설정 없이 사무실과 휴대폰에서 집 NAS에 접속합니다.</li>
+    </ul>
+  </div>
+
+  <div class="box tip">
+    <div class="bt">🗂️ 우리 구성을 한 줄로</div>
+    <p style="margin:4px 0"><b>작업용(디스크1)</b> → <b>NAS 내부 백업(디스크2, 주1회)</b> → <b>USB 외장 2차백업(주1회)</b>.
+    RAID처럼 무중단 이중화는 아니지만, <u>버전 관리되는 진짜 백업이 2겹</u>이라 문서·도면 작업에 더 안전한 구성입니다.</p>
+  </div>
+</section>
+
+<!-- ════ 1. 준비물 ════ -->
+<section class="block" id="c1">
+  <h2 class="sec"><span class="num">1</span>준비물 체크리스트</h2>
+  <p class="sec-desc">설치를 시작하기 전에 아래 항목이 모두 준비됐는지 확인하세요. ★ 표시는 반드시 필요한 필수품입니다.</p>
+
+  <table class="tbl">
+    <tr><th style="width:42px" class="c">구분</th><th>준비물</th><th>설명 / 권장</th><th class="c" style="width:70px">필수</th></tr>
+    <tr><td class="c">본체</td><td>Synology DS225+</td><td>2베이 모델. 하드 미포함 버전으로 구입</td><td class="c"><span class="tag r">★</span></td></tr>
+    <tr><td class="c">저장</td><td>WD Red Plus 4TB × 2</td><td>NAS 전용 CMR 하드. 메인 데이터용</td><td class="c"><span class="tag r">★</span></td></tr>
+    <tr><td class="c">백업</td><td>USB 외장 케이스(2베이) + 4TB × 2</td><td>USB 3.0 도킹/케이스에 백업용 하드 2개 장착<br>또는 8TB USB 외장하드 1개로 대체 가능</td><td class="c"><span class="tag r">★</span></td></tr>
+    <tr><td class="c">연결</td><td>랜선(LAN 케이블)</td><td>본체 동봉. 공유기↔NAS 연결</td><td class="c"><span class="tag r">★</span></td></tr>
+    <tr><td class="c">연결</td><td>전원 어댑터</td><td>본체 동봉</td><td class="c"><span class="tag r">★</span></td></tr>
+    <tr><td class="c">설치</td><td>같은 와이파이의 PC/노트북</td><td>NAS와 같은 공유기에 연결된 컴퓨터 1대</td><td class="c"><span class="tag r">★</span></td></tr>
+    <tr><td class="c">도구</td><td>십자 드라이버(소형)</td><td>2.5인치 하드 쓸 때만. 3.5인치는 보통 불필요</td><td class="c"><span class="tag o">△</span></td></tr>
+    <tr><td class="c">계정</td><td>Synology 계정(이메일)</td><td>원격접속(QuickConnect)에 필요. 무료</td><td class="c"><span class="tag r">★</span></td></tr>
+    <tr><td class="c">선택</td><td>무정전 전원장치(UPS)</td><td>정전 시 데이터 보호. 있으면 좋음</td><td class="c"><span class="tag o">△</span></td></tr>
+  </table>
+
+  <div class="box tip">
+    <div class="bt">🛒 하드디스크 구입 팁</div>
+    <p style="margin:4px 0">메인용과 백업용을 합쳐 <b>WD Red Plus 4TB가 총 4개</b> 필요합니다(NAS 2 + USB 2). 같은 모델로 통일하면 관리가 편합니다.
+    참고로 <b>2025년 9월 이후 하드디스크 가격이 크게 올랐으므로</b>, 구입 전 현재 시세를 꼭 확인하세요. 8TB가 4TB 두 개보다 용량당 단가가 쌀 수 있으니 비교해 보는 것도 방법입니다.</p>
+  </div>
+
+  <h3 class="sub">왜 WD Red Plus인가요?</h3>
+  <ul class="clean">
+    <li><b>CMR 방식</b>이라 NAS처럼 지속적으로 쓰기가 일어나는 환경에서도 속도 저하가 없습니다. (일반 데스크톱 하드의 SMR 방식은 NAS에 부적합)</li>
+    <li>24시간 가동을 전제로 설계된 NAS 전용 제품이라 내구성과 진동 대응이 좋습니다.</li>
+    <li>도시바 N300, 시게이트 IronWolf도 같은 등급의 대안입니다.</li>
+  </ul>
+</section>
+
+<!-- ════ 2. 호환성 ════ -->
+<section class="block" id="c2">
+  <h2 class="sec"><span class="num">2</span>⚠️ 시작 전 꼭 알아야 할 호환성</h2>
+  <p class="sec-desc">이 장은 건너뛰면 안 됩니다. 2025년 DS225+에는 "하드디스크 제한" 정책이 있었지만, 운영체제 업데이트로 풀렸습니다. 순서를 지키는 것이 핵심입니다.</p>
+
+  <div class="box warn">
+    <div class="bt">⚠️ 2025년에 있었던 "서드파티 하드 제한" 정책</div>
+    <p style="margin:4px 0">DS225+ 같은 <b>2025년형 Plus 모델</b>은 출시 초기(2025년 4~10월)에 시놀로지 정품(HAT) 하드만 정상 인식하고,
+    WD·시게이트 같은 타사 하드는 경고를 띄우거나 저장소 생성을 막았습니다.</p>
+  </div>
+
+  <div class="box ok">
+    <div class="bt">✅ 결론: DSM 7.3부터 제한이 풀렸습니다 (WD Red Plus 정상 사용)</div>
+    <p style="margin:4px 0"><b>2025년 10월 출시된 DSM 7.3 업데이트</b>로 이 제한이 완전히 해제됐습니다.
+    이제 DS225+에서 WD Red Plus·시게이트 IronWolf·도시바 N300 등 주요 NAS 하드를
+    <b>경고나 기능 제한 없이</b> 사용할 수 있습니다. 저장소 생성·상태 모니터링·펌웨어 업데이트 모두 정상 동작합니다.</p>
+  </div>
+
+  <table class="tbl">
+    <tr><th>항목</th><th>출시 초기 (DSM 7.2)</th><th>현재 (DSM 7.3 이후)</th></tr>
+    <tr><td>WD Red Plus 4TB 사용</td><td><span class="tag r">제한/경고</span></td><td><span class="tag g">정상 사용</span></td></tr>
+    <tr><td>저장소(RAID) 생성</td><td><span class="tag r">차단될 수 있음</span></td><td><span class="tag g">정상</span></td></tr>
+    <tr><td>하드 상태 모니터링</td><td><span class="tag o">제한</span></td><td><span class="tag g">정상</span></td></tr>
+    <tr><td>3.5인치 HDD 전반</td><td>정품 권장</td><td><span class="tag g">타사 허용</span></td></tr>
+    <tr><td>M.2 NVMe SSD(캐시)</td><td>정품만</td><td><span class="tag o">여전히 정품만</span></td></tr>
+  </table>
+
+  <div class="box note">
+    <div class="bt">📌 그래서 우리가 지킬 순서</div>
+    <ul class="clean" style="margin:4px 0">
+      <li>① 하드를 끼우고 DSM(운영체제)을 설치할 때 <b>최신 버전(7.3 이상)</b>으로 설치합니다.</li>
+      <li>② 설치 직후 <kbd>제어판 → 업데이트 및 복원</kbd>에서 <b>DSM을 최신으로 업데이트</b>합니다.</li>
+      <li>③ 그 다음 저장소를 만듭니다. (순서를 지키면 WD Red Plus가 경고 없이 잡힙니다)</li>
+    </ul>
+  </div>
+
+  <div class="box tip">
+    <div class="bt">ℹ️ 한 가지 참고</div>
+    <p style="margin:4px 0">타사 하드를 쓰면 시놀로지 <b>기술 지원</b>이 "하드 원인" 문제에 대해서는 도움을 제한할 수 있습니다.
+    다만 WD Red Plus는 NAS 표준 제품이라 실사용에 문제가 없으며, M.2 캐시용 SSD만 정품을 쓰면 됩니다(우리는 캐시 미사용이라 무관).</p>
+  </div>
+</section>
+
+<!-- ════ 3. 하드 장착 ════ -->
+<section class="block" id="c3">
+  <h2 class="sec"><span class="num">3</span>하드디스크 장착하기</h2>
+  <p class="sec-desc">NAS 본체에 WD Red Plus 4TB 2개를 끼웁니다. DS225+는 공구 없이 끼울 수 있는 "툴리스(tool-less)" 트레이라 매우 쉽습니다.</p>
+
+  <figure>
+  <svg viewBox="0 0 820 360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="하드디스크 장착 단계">
+    <!-- 본체 외형 -->
+    <rect x="40" y="40" width="180" height="280" rx="14" fill="#2D3A8C"/>
+    <rect x="40" y="40" width="180" height="40" rx="14" fill="#1F2A6B"/>
+    <text x="130" y="66" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="800" fill="#fff">DS225+ 앞면</text>
+    <!-- 베이 2개 -->
+    <rect x="62" y="100" width="60" height="200" rx="6" fill="#3A48A8" stroke="#5566C8"/>
+    <rect x="138" y="100" width="60" height="200" rx="6" fill="#3A48A8" stroke="#5566C8"/>
+    <text x="92" y="206" text-anchor="middle" font-family="Pretendard" font-size="11" fill="#C7CCE5" transform="rotate(-90 92 206)">베이 1</text>
+    <text x="168" y="206" text-anchor="middle" font-family="Pretendard" font-size="11" fill="#C7CCE5" transform="rotate(-90 168 206)">베이 2</text>
+
+    <!-- 화살표 -->
+    <line x1="240" y1="180" x2="300" y2="180" stroke="#E08A3C" stroke-width="3" marker-end="url(#arrowG)"/>
+
+    <!-- 트레이+하드 분해도 -->
+    <rect x="320" y="90" width="200" height="180" rx="10" fill="#F8F9FA" stroke="#CBD3F0" stroke-width="2"/>
+    <text x="420" y="116" text-anchor="middle" font-family="Pretendard" font-size="12" font-weight="800" fill="#2D3A8C">트레이에 하드 끼우기</text>
+    <!-- 트레이 -->
+    <rect x="345" y="135" width="150" height="100" rx="6" fill="#fff" stroke="#5A6072" stroke-width="2"/>
+    <!-- 하드 -->
+    <rect x="360" y="150" width="120" height="70" rx="4" fill="#2D3A8C"/>
+    <text x="420" y="180" text-anchor="middle" font-family="Pretendard" font-size="10.5" font-weight="700" fill="#fff">WD Red Plus</text>
+    <text x="420" y="197" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#F4A261">4TB · 라벨이 위로</text>
+    <!-- 측면 고정핀 -->
+    <circle cx="352" cy="160" r="4" fill="#E08A3C"/><circle cx="352" cy="210" r="4" fill="#E08A3C"/>
+    <circle cx="488" cy="160" r="4" fill="#E08A3C"/><circle cx="488" cy="210" r="4" fill="#E08A3C"/>
+    <text x="420" y="252" text-anchor="middle" font-family="Pretendard" font-size="9" fill="#5A6072">양옆 고정 클립(주황)으로 딸깍 고정</text>
+
+    <!-- 화살표 -->
+    <line x1="540" y1="180" x2="600" y2="180" stroke="#E08A3C" stroke-width="3" marker-end="url(#arrowG)"/>
+
+    <!-- 삽입 -->
+    <rect x="620" y="60" width="160" height="240" rx="12" fill="#2D3A8C"/>
+    <rect x="640" y="90" width="56" height="190" rx="6" fill="#1F9D6B"/>
+    <rect x="710" y="90" width="56" height="190" rx="6" fill="#1F9D6B"/>
+    <text x="668" y="190" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#fff" transform="rotate(-90 668 190)">하드1 ✓</text>
+    <text x="738" y="190" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#fff" transform="rotate(-90 738 190)">하드2 ✓</text>
+    <text x="700" y="330" text-anchor="middle" font-family="Pretendard" font-size="11" font-weight="700" fill="#2D3A8C">끝까지 밀어 넣기</text>
+  </svg>
+  <figcaption>그림 3. 베이에서 트레이를 빼고 → 하드를 트레이에 고정 → 다시 끝까지 밀어 넣기</figcaption>
+  </figure>
+
+  <div class="steps">
+    <div class="step big"><div class="stt">앞면 트레이를 뺍니다</div>
+      트레이 아래쪽 손잡이를 살짝 눌러 당기면 쏙 빠집니다. 2개 다 빼두세요. <b>(전원은 아직 연결하지 않습니다)</b></div>
+    <div class="step big"><div class="stt">하드를 트레이에 올립니다</div>
+      트레이 양옆의 <span style="color:var(--gold-d);font-weight:700">주황색 고정 클립</span>을 떼고,
+      하드의 <b>라벨(글자)이 위로</b> 가도록 올린 뒤 커넥터(금속 단자)가 트레이 안쪽을 향하게 맞춥니다.</div>
+    <div class="step big"><div class="stt">클립으로 고정합니다</div>
+      양옆 클립을 다시 "딸깍" 끼우면 하드가 고정됩니다. (3.5인치 하드는 공구 불필요. 2.5인치 SSD를 쓸 때만 바닥 나사 체결)</div>
+    <div class="step big"><div class="stt">트레이를 본체에 끝까지 밀어 넣습니다</div>
+      베이 1 → 베이 2 순서로, 멈출 때까지 부드럽게 밀어 넣습니다. 손잡이가 본체와 평평해지면 장착 완료입니다.</div>
+  </div>
+
+  <div class="box warn">
+    <div class="bt">⚠️ 데이터가 지워집니다</div>
+    <p style="margin:4px 0">새 하드를 NAS에 넣으면 <b>초기화(포맷)</b>됩니다. 혹시 기존에 쓰던 하드라면 안의 자료가 모두 사라지니,
+    중요한 파일은 미리 다른 곳에 옮겨두세요. 새 하드라면 신경 쓰지 않아도 됩니다.</p>
+  </div>
+</section>
+
+<!-- ════ 4. 연결 ════ -->
+<section class="block" id="c4">
+  <h2 class="sec"><span class="num">4</span>전원·네트워크 연결</h2>
+  <p class="sec-desc">하드를 다 끼웠으면 이제 NAS를 공유기에 연결하고 전원을 켭니다.</p>
+
+  <figure>
+  <svg viewBox="0 0 760 250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="후면 포트 연결">
+    <rect x="40" y="40" width="240" height="170" rx="12" fill="#1F2A6B"/>
+    <text x="160" y="66" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="800" fill="#fff">DS225+ 뒷면</text>
+    <!-- 팬 -->
+    <circle cx="100" cy="130" r="42" fill="none" stroke="#3A48A8" stroke-width="6"/>
+    <text x="100" y="186" text-anchor="middle" font-family="Pretendard" font-size="9" fill="#9AA0C4">방열팬</text>
+    <!-- 포트 -->
+    <rect x="175" y="92" width="80" height="16" rx="3" fill="#F4A261"/>
+    <text x="265" y="104" font-family="Pretendard" font-size="10" font-weight="700" fill="#2D3A8C">① LAN1 (2.5G)</text>
+    <rect x="175" y="116" width="80" height="16" rx="3" fill="#5566C8"/>
+    <text x="265" y="128" font-family="Pretendard" font-size="10" fill="#5A6072">LAN2 (1G)</text>
+    <rect x="175" y="140" width="80" height="16" rx="3" fill="#9AA0C4"/>
+    <text x="265" y="152" font-family="Pretendard" font-size="10" fill="#5A6072">② USB 3.0 (백업용)</text>
+    <rect x="195" y="170" width="40" height="22" rx="3" fill="#1A1A2E"/>
+    <text x="265" y="186" font-family="Pretendard" font-size="10" fill="#5A6072">③ 전원</text>
+
+    <!-- 공유기 -->
+    <rect x="470" y="50" width="240" height="60" rx="10" fill="#fff" stroke="#CBD3F0" stroke-width="2"/>
+    <text x="590" y="78" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="700" fill="#2D3A8C">📶 인터넷 공유기</text>
+    <text x="590" y="96" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#5A6072">LAN 포트에 연결</text>
+    <line x1="255" y1="100" x2="468" y2="80" stroke="#F4A261" stroke-width="3" marker-end="url(#arrowG)"/>
+    <text x="360" y="78" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#E08A3C" font-weight="700">랜선</text>
+
+    <!-- USB 외장 -->
+    <rect x="490" y="140" width="200" height="70" rx="10" fill="#FFF6EC" stroke="#E08A3C" stroke-width="2"/>
+    <text x="590" y="170" text-anchor="middle" font-family="Pretendard" font-size="12" font-weight="700" fill="#E08A3C">🔌 USB 외장하드(백업)</text>
+    <text x="590" y="190" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#5A6072">지금은 연결 안 함 → 10장에서</text>
+    <line x1="255" y1="148" x2="488" y2="170" stroke="#CBD3F0" stroke-width="2" stroke-dasharray="5 4"/>
+  </svg>
+  <figcaption>그림 4. 뒷면 포트 — ① 빠른 LAN1(2.5G)을 공유기에 랜선으로 연결, ③ 전원 연결. USB 백업은 10장에서 진행</figcaption>
+  </figure>
+
+  <div class="steps">
+    <div class="step"><div class="stt">랜선을 LAN1에 꽂습니다</div>
+      NAS 뒷면 <b>LAN1(2.5G, 더 빠른 포트)</b>과 공유기의 빈 LAN 포트를 동봉된 랜선으로 연결합니다.</div>
+    <div class="step"><div class="stt">전원 어댑터를 연결합니다</div>
+      어댑터를 NAS 전원 단자와 콘센트에 꽂습니다.</div>
+    <div class="step"><div class="stt">앞면 전원 버튼을 누릅니다</div>
+      파란 불이 들어오고 "삑" 소리가 납니다. 부팅에 <b>1~2분</b> 걸립니다. 파란불이 깜빡임을 멈추고 안정되면 준비 완료입니다.</div>
+  </div>
+
+  <div class="box tip">
+    <div class="bt">📍 NAS는 어디에 둘까?</div>
+    <ul class="clean" style="margin:4px 0">
+      <li>통풍이 잘 되고 먼지가 적은 곳 (책상 위·선반). 옷장·밀폐 공간은 피하세요.</li>
+      <li>공유기와 가까운 곳이면 랜선 연결이 편합니다.</li>
+      <li>24시간 켜둘 것이므로 콘센트가 안정적인 위치가 좋습니다. (멀티탭 흔들림 주의)</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ════ 5. DSM 설치 ════ -->
+<section class="block" id="c5">
+  <h2 class="sec"><span class="num">5</span>DSM 설치 (운영체제 깔기)</h2>
+  <p class="sec-desc">NAS도 컴퓨터처럼 운영체제가 필요합니다. 시놀로지 운영체제 이름이 "DSM"입니다. 같은 와이파이의 PC에서 웹브라우저로 설치합니다.</p>
+
+  <div class="steps">
+    <div class="step big"><div class="stt">브라우저 주소창에 <code>finds.synology.com</code> 입력</div>
+      NAS와 <b>같은 공유기(와이파이)</b>에 연결된 PC에서 크롬/엣지를 열고 <code>finds.synology.com</code> 으로 접속합니다.
+      자동으로 우리 집 NAS를 찾아줍니다. <span style="color:var(--muted)">(못 찾으면 NAS의 IP주소 뒤에 <code>:5000</code>을 붙여 접속 — 예: <code>192.168.0.5:5000</code>)</span></div>
+    <div class="step big"><div class="stt">"설치" 버튼 클릭 → 최신 DSM 자동 다운로드</div>
+      안내에 따라 "설치"를 누르면 인터넷에서 <b>가장 최신 DSM(7.3 이상)</b>을 받아 자동 설치합니다.
+      약 <b>10분</b> 걸리며, 이때 하드가 초기화됩니다. 중간에 전원을 끄지 마세요.</div>
+    <div class="step big"><div class="stt">관리자 계정 만들기</div>
+      설치가 끝나면 관리자 계정을 만듭니다.
+      <ul class="clean" style="margin:6px 0">
+        <li><b>서버 이름</b>: 예) <code>MANMIN-NAS</code> (영문·숫자)</li>
+        <li><b>관리자 아이디</b>: <code>admin</code>은 피하고 본인만 아는 이름으로 (보안)</li>
+        <li><b>비밀번호</b>: 영문 대소문자+숫자+기호 섞어 12자 이상</li>
+      </ul></div>
+    <div class="step big"><div class="stt">업데이트는 "수동" 또는 "안정화 후 자동" 권장</div>
+      DSM 자동 업데이트 설정 화면이 나오면, 일단 <b>"중요 업데이트만 자동"</b>으로 두면 안전합니다.</div>
+    <div class="step big"><div class="stt">Synology 계정 로그인(QuickConnect용)</div>
+      원격 접속에 쓸 <b>Synology 계정</b>(무료, 이메일로 가입)을 연결합니다. 8장에서 다시 설명합니다. 지금은 만들어만 두세요.</div>
+  </div>
+
+  <div class="box ok">
+    <div class="bt">✅ 설치 직후 꼭 확인: DSM 버전</div>
+    <p style="margin:4px 0"><kbd>제어판 → 정보 센터</kbd> 또는 <kbd>제어판 → 업데이트 및 복원</kbd>에서 버전이 <b>7.3 이상</b>인지 확인하세요.
+    7.3 미만이면 "업데이트"를 눌러 올려야 WD Red Plus가 경고 없이 잡힙니다(2장 참고).</p>
+  </div>
+
+  <div class="box note">
+    <div class="bt">🖥️ 설치가 끝나면</div>
+    <p style="margin:4px 0">PC 브라우저에 <b>DSM 바탕화면</b>(시놀로지 자체 화면)이 뜹니다. 앞으로 모든 설정은 이 화면의
+    <kbd>제어판</kbd>과 <kbd>저장소 관리자</kbd>에서 합니다. 윈도우처럼 창을 띄워 쓰는 방식이라 어렵지 않습니다.</p>
+  </div>
+</section>
+
+<!-- ════ 6. 저장소 구성 ════ -->
+<section class="block" id="c6">
+  <h2 class="sec"><span class="num">6</span>저장소 구성 — 작업용 + 백업용 분리</h2>
+  <p class="sec-desc">이 장이 우리 구성의 핵심입니다. 디스크 2개를 하나로 묶지 않고, <b>각각 독립된 저장 공간 2개</b>로 만듭니다. 디스크1은 작업용, 디스크2는 백업용입니다.</p>
+
+  <figure>
+  <svg viewBox="0 0 760 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="작업용 백업용 볼륨 구성">
+    <!-- 디스크1 작업용 -->
+    <rect x="40" y="50" width="300" height="200" rx="14" fill="#EEF1FB" stroke="#2D3A8C" stroke-width="2"/>
+    <text x="190" y="80" text-anchor="middle" font-family="Pretendard" font-size="14" font-weight="800" fill="#2D3A8C">디스크1 (베이1)</text>
+    <rect x="70" y="100" width="240" height="40" rx="8" fill="#fff" stroke="#CBD3F0"/>
+    <text x="190" y="125" text-anchor="middle" font-family="Pretendard" font-size="12" fill="#2D3A8C">저장소 풀 1 · 유형: Basic</text>
+    <rect x="70" y="150" width="240" height="50" rx="8" fill="#2D3A8C"/>
+    <text x="190" y="172" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="800" fill="#fff">볼륨 1 = 작업용 (4TB)</text>
+    <text x="190" y="190" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#F4A261">평소 작업하는 메인 공간</text>
+    <text x="190" y="228" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#5A6072">사무실·모바일에서 접속하는 곳</text>
+
+    <!-- 화살표 -->
+    <line x1="345" y1="150" x2="405" y2="150" stroke="#E08A3C" stroke-width="3" marker-end="url(#arrowG)"/>
+    <text x="375" y="140" text-anchor="middle" font-family="Pretendard" font-size="9.5" font-weight="700" fill="#E08A3C">주1회</text>
+    <text x="375" y="166" text-anchor="middle" font-family="Pretendard" font-size="9" fill="#5A6072">백업</text>
+
+    <!-- 디스크2 백업용 -->
+    <rect x="420" y="50" width="300" height="200" rx="14" fill="#FFF6EC" stroke="#E08A3C" stroke-width="2"/>
+    <text x="570" y="80" text-anchor="middle" font-family="Pretendard" font-size="14" font-weight="800" fill="#E08A3C">디스크2 (베이2)</text>
+    <rect x="450" y="100" width="240" height="40" rx="8" fill="#fff" stroke="#F6D6AE"/>
+    <text x="570" y="125" text-anchor="middle" font-family="Pretendard" font-size="12" fill="#E08A3C">저장소 풀 2 · 유형: Basic</text>
+    <rect x="450" y="150" width="240" height="50" rx="8" fill="#E08A3C"/>
+    <text x="570" y="172" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="800" fill="#fff">볼륨 2 = 백업용 (4TB)</text>
+    <text x="570" y="190" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#FFF6EC">작업용 데이터 보관소</text>
+    <text x="570" y="228" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#5A6072">직접 작업하지 않음(백업 전용)</text>
+  </svg>
+  <figcaption>그림 6. 디스크별로 독립된 저장소 풀·볼륨 2개 생성 — 묶지 않고(Basic) 작업용/백업용으로 분리</figcaption>
+  </figure>
+
+  <h3 class="sub">① 작업용 볼륨 만들기 (디스크1)</h3>
+  <div class="steps">
+    <div class="step"><div class="stt">저장소 관리자 열기</div>
+      DSM 바탕화면에서 <kbd>저장소 관리자(Storage Manager)</kbd> 실행 → <kbd>저장소 풀</kbd> → <b>생성</b>.</div>
+    <div class="step"><div class="stt">RAID 유형: "Basic" 선택</div>
+      RAID 유형 선택 화면에서 <b>Basic</b>(단일 드라이브, 묶지 않음)을 고릅니다.</div>
+    <div class="step"><div class="stt">디스크1만 선택</div>
+      드라이브 목록에서 <b>드라이브 1(베이1)</b>만 체크합니다.</div>
+    <div class="step"><div class="stt">볼륨 생성 → 용량 전체 할당</div>
+      이어서 볼륨을 만들고 <b>4TB 전부</b>를 할당합니다. 파일시스템은 기본값 <b>Btrfs</b> 권장(버전 스냅샷·복원에 유리).
+      → 이것이 <b>볼륨 1 (작업용)</b>입니다.</div>
+  </div>
+
+  <h3 class="sub">② 백업용 볼륨 만들기 (디스크2)</h3>
+  <div class="steps">
+    <div class="step"><div class="stt">같은 방법으로 한 번 더</div>
+      <kbd>저장소 풀 → 생성</kbd> → <b>Basic</b> → 이번엔 <b>드라이브 2(베이2)</b>만 선택.</div>
+    <div class="step"><div class="stt">볼륨 2 생성</div>
+      4TB 전부 할당, <b>Btrfs</b>. → 이것이 <b>볼륨 2 (백업용)</b>입니다. 여기엔 직접 작업하지 않습니다.</div>
+  </div>
+
+  <div class="box ok">
+    <div class="bt">✅ 완료 후 화면</div>
+    <p style="margin:4px 0">저장소 관리자에 <b>볼륨 1(작업용)</b>과 <b>볼륨 2(백업용)</b> 두 개가 보이면 성공입니다.
+    실제 백업 작업(작업용→백업용 주1회)은 <b>10장</b>에서 Hyper Backup으로 설정합니다.</p>
+  </div>
+
+  <div class="box warn">
+    <div class="bt">⚠️ 왜 Btrfs인가요?</div>
+    <p style="margin:4px 0">파일시스템을 <b>Btrfs</b>로 하면 "스냅샷"과 버전 복원, 데이터 손상 자동 감지가 가능합니다.
+    랜섬웨어·실수 삭제 대비에 핵심이므로 기본값 Btrfs를 그대로 두세요. (ext4보다 안전)</p>
+  </div>
+</section>
+
+<!-- ════ 7. 공유폴더·사용자 ════ -->
+<section class="block" id="c7">
+  <h2 class="sec"><span class="num">7</span>공유폴더·사용자 설정</h2>
+  <p class="sec-desc">작업용 볼륨 안에 실제 파일을 담을 "공유폴더"를 만들고, 접속할 사용자 계정을 정리합니다.</p>
+
+  <h3 class="sub">공유폴더 만들기 (작업용 볼륨에)</h3>
+  <div class="steps">
+    <div class="step"><div class="stt">제어판 → 공유 폴더 → 생성</div>
+      <kbd>제어판 → 공유 폴더 → 생성</kbd>을 누릅니다.</div>
+    <div class="step"><div class="stt">폴더 이름·위치 지정</div>
+      이름 예) <code>설계도면</code>, <code>검토의견서</code>, <code>현장사진</code> 등.
+      <b>위치(볼륨)는 반드시 "볼륨 1(작업용)"</b>으로 지정합니다.</div>
+    <div class="step"><div class="stt">휴지통 켜기</div>
+      "휴지통 활성화"에 체크하면 실수로 지운 파일을 되살릴 수 있습니다(권장).</div>
+    <div class="step"><div class="stt">필요한 만큼 폴더 추가</div>
+      업무 분류대로 여러 개 만들어 두면 정리가 편합니다.</div>
+  </div>
+
+  <table class="tbl">
+    <tr><th>공유폴더 예시</th><th>용도</th><th class="c">위치</th></tr>
+    <tr><td>설계도면</td><td>진행 프로젝트 도면(dwg 등)</td><td class="c">볼륨1(작업용)</td></tr>
+    <tr><td>검토의견서</td><td>설계도서 검토·감리 문서</td><td class="c">볼륨1(작업용)</td></tr>
+    <tr><td>현장사진</td><td>현장 점검·감리 사진</td><td class="c">볼륨1(작업용)</td></tr>
+    <tr><td>개인보관</td><td>개인 자료</td><td class="c">볼륨1(작업용)</td></tr>
+  </table>
+
+  <h3 class="sub">사용자 계정 (혼자 쓰면 관리자 1개로 충분)</h3>
+  <p>직원과 공유한다면 <kbd>제어판 → 사용자 및 그룹</kbd>에서 직원 계정을 추가하고, 폴더별 <b>읽기/쓰기 권한</b>을 따로 줄 수 있습니다.
+  혼자 쓰신다면 5장에서 만든 관리자 계정 하나로 충분합니다.</p>
+
+  <div class="box tip">
+    <div class="bt">💡 백업용 볼륨에는 폴더를 안 만드나요?</div>
+    <p style="margin:4px 0">네. <b>볼륨 2(백업용)</b>에는 사람이 직접 폴더를 만들지 않습니다.
+    Hyper Backup이 자동으로 백업 데이터를 그 안에 넣습니다(10장). 작업은 항상 <b>볼륨 1</b>에서만 하세요.</p>
+  </div>
+</section>
+
+<!-- ════ 8. 원격 접속 ════ -->
+<section class="block" id="c8">
+  <h2 class="sec"><span class="num">8</span>사무실에서 접속하기 (원격 접속)</h2>
+  <p class="sec-desc">집에 있는 NAS를 사무실 PC에서 쓰려면 원격 접속을 켜야 합니다. 초보자는 <b>QuickConnect</b>가 가장 쉽고 안전합니다. 공유기 설정(포트포워딩)을 만질 필요가 없습니다.</p>
+
+  <figure>
+  <svg viewBox="0 0 720 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="QuickConnect 접속 흐름">
+    <rect x="30" y="70" width="150" height="70" rx="10" fill="#fff" stroke="#CBD3F0" stroke-width="2"/>
+    <text x="105" y="100" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="700" fill="#2D3A8C">🏢 사무실 PC</text>
+    <text x="105" y="120" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#5A6072">브라우저</text>
+
+    <ellipse cx="360" cy="105" rx="70" ry="46" fill="#EEF1FB" stroke="#2D3A8C" stroke-width="2"/>
+    <text x="360" y="100" text-anchor="middle" font-family="Pretendard" font-size="12" font-weight="800" fill="#2D3A8C">QuickConnect</text>
+    <text x="360" y="118" text-anchor="middle" font-family="Pretendard" font-size="9.5" fill="#5A6072">시놀로지 중계 서버</text>
+
+    <rect x="540" y="70" width="150" height="70" rx="10" fill="#2D3A8C"/>
+    <text x="615" y="100" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="800" fill="#fff">🏠 집 NAS</text>
+    <text x="615" y="120" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#C7CCE5">DS225+</text>
+
+    <line x1="182" y1="105" x2="288" y2="105" stroke="#5A6072" stroke-width="2" marker-end="url(#arrow)"/>
+    <line x1="432" y1="105" x2="538" y2="105" stroke="#5A6072" stroke-width="2" marker-end="url(#arrow)"/>
+    <text x="360" y="175" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#5A6072">주소창에 quickconnect.to/내아이디 만 입력하면 연결</text>
+  </svg>
+  <figcaption>그림 8. QuickConnect — 시놀로지 서버가 중계하므로 공유기 설정 없이 어디서든 접속</figcaption>
+  </figure>
+
+  <h3 class="sub">QuickConnect 켜기</h3>
+  <div class="steps">
+    <div class="step"><div class="stt">제어판 → 외부 액세스 → QuickConnect</div>
+      <kbd>제어판 → 외부 액세스 → QuickConnect</kbd> 탭으로 갑니다.</div>
+    <div class="step"><div class="stt">"QuickConnect 활성화" 체크</div>
+      Synology 계정으로 로그인(5장에서 만든 계정)합니다.</div>
+    <div class="step"><div class="stt">QuickConnect ID 정하기</div>
+      예) <code>manmin-nas</code>. 이 ID가 곧 접속 주소가 됩니다.</div>
+    <div class="step"><div class="stt">사무실에서 접속 테스트</div>
+      사무실 브라우저에 <code>quickconnect.to/manmin-nas</code> 입력 → 로그인하면 집 NAS의 DSM 화면이 그대로 열립니다.</div>
+  </div>
+
+  <h3 class="sub">사무실 PC에서 "내 컴퓨터 드라이브처럼" 쓰기</h3>
+  <p>매번 브라우저로 들어가기 번거롭다면, 사무실 PC에 <b>Synology Drive Client</b>(무료 프로그램)를 깔면
+  특정 폴더를 PC와 자동 동기화하거나, 네트워크 드라이브(<code>Z:</code> 등)로 연결해 탐색기에서 바로 쓸 수 있습니다.</p>
+
+  <table class="tbl">
+    <tr><th>방법</th><th>특징</th><th class="c">추천 대상</th></tr>
+    <tr><td>브라우저(File Station)</td><td>설치 없이 어디서나 열람·업로드</td><td class="c">가끔 열람</td></tr>
+    <tr><td>Synology Drive 동기화</td><td>PC 폴더 ↔ NAS 자동 동기화(오프라인도 작업)</td><td class="c">매일 작업 ★</td></tr>
+    <tr><td>네트워크 드라이브 연결</td><td>탐색기에서 Z: 드라이브처럼 사용</td><td class="c">대용량 도면</td></tr>
+  </table>
+
+  <div class="box note">
+    <div class="bt">🔒 속도가 더 필요하면(고급)</div>
+    <p style="margin:4px 0">QuickConnect는 편하지만 중계 방식이라 속도가 다소 제한될 수 있습니다.
+    빠른 대용량 전송이 필요하면 나중에 <b>DDNS + 포트포워딩</b>이나 <b>VPN</b>을 쓸 수 있는데, 초보 단계에선 QuickConnect로 충분합니다.</p>
+  </div>
+</section>
+
+<!-- ════ 9. 모바일 ════ -->
+<section class="block" id="c9">
+  <h2 class="sec"><span class="num">9</span>모바일에서 열람하기</h2>
+  <p class="sec-desc">스마트폰에 전용 앱을 깔면 어디서든 파일을 열고 사진을 보고 올릴 수 있습니다. 앱스토어/플레이스토어에서 무료로 받습니다.</p>
+
+  <table class="tbl">
+    <tr><th>앱 이름</th><th>용도</th><th class="c">추천</th></tr>
+    <tr><td>Synology Drive</td><td>문서·도면 등 모든 파일 열람·업로드</td><td class="c"><span class="tag g">필수</span></td></tr>
+    <tr><td>Synology Photos</td><td>휴대폰 사진 자동 백업 + 앨범 열람</td><td class="c"><span class="tag g">강력추천</span></td></tr>
+    <tr><td>DS file</td><td>가볍게 파일만 빠르게 열람</td><td class="c"><span class="tag o">선택</span></td></tr>
+    <tr><td>DS finder</td><td>NAS 상태 확인·전원 관리</td><td class="c"><span class="tag o">선택</span></td></tr>
+  </table>
+
+  <div class="steps">
+    <div class="step"><div class="stt">앱 설치 후 실행</div>
+      <b>Synology Drive</b> 앱을 설치하고 엽니다.</div>
+    <div class="step"><div class="stt">주소에 QuickConnect ID 입력</div>
+      서버 주소 칸에 <code>manmin-nas</code>(8장의 ID) 입력 → 아이디·비밀번호 로그인.</div>
+    <div class="step"><div class="stt">끝 — 바로 열람</div>
+      작업용 볼륨의 공유폴더들이 그대로 보입니다. 현장에서 도면·문서를 바로 확인할 수 있습니다.</div>
+  </div>
+
+  <div class="box tip">
+    <div class="bt">📸 현장 사진 자동 백업</div>
+    <p style="margin:4px 0"><b>Synology Photos</b>에서 "사진 백업"을 켜면, 현장에서 찍은 사진이 와이파이에 연결될 때
+    자동으로 NAS에 올라갑니다. 휴대폰 용량 걱정 없이 현장 기록을 모을 수 있어 감리 업무에 유용합니다.</p>
+  </div>
+</section>
+
+<!-- ════ 10. 백업 환경 ════ -->
+<section class="block" id="c10">
+  <h2 class="sec"><span class="num">10</span>⭐ 백업 환경 구축 (가장 중요)</h2>
+  <p class="sec-desc">이제 데이터를 지키는 백업을 만듭니다. 우리는 <b>2겹</b>으로 합니다. ① NAS 내부: 작업용→백업용(주1회) · ② USB 외장: 4TB 2개로 한 번 더. 둘 다 <b>Hyper Backup</b> 앱으로 설정합니다.</p>
+
+  <figure>
+  <svg viewBox="0 0 780 270" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="2겹 백업 흐름">
+    <!-- 작업용 -->
+    <rect x="30" y="95" width="160" height="80" rx="12" fill="#2D3A8C"/>
+    <text x="110" y="128" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="800" fill="#fff">볼륨1 작업용</text>
+    <text x="110" y="148" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#F4A261">디스크1 · 4TB</text>
+
+    <!-- 1차 -->
+    <rect x="290" y="40" width="180" height="80" rx="12" fill="#FFF6EC" stroke="#E08A3C" stroke-width="2"/>
+    <text x="380" y="68" text-anchor="middle" font-family="Pretendard" font-size="12.5" font-weight="800" fill="#E08A3C">① 볼륨2 백업용</text>
+    <text x="380" y="88" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#5A6072">디스크2 · 4TB</text>
+    <text x="380" y="106" text-anchor="middle" font-family="Pretendard" font-size="9.5" font-weight="700" fill="#E08A3C">주1회 자동</text>
+
+    <!-- 2차 -->
+    <rect x="290" y="150" width="180" height="85" rx="12" fill="#fff" stroke="#E08A3C" stroke-width="2.5"/>
+    <text x="380" y="178" text-anchor="middle" font-family="Pretendard" font-size="12.5" font-weight="800" fill="#E08A3C">② USB 외장</text>
+    <text x="380" y="197" text-anchor="middle" font-family="Pretendard" font-size="10" fill="#5A6072">4TB × 2 (USB 3.0)</text>
+    <text x="380" y="215" text-anchor="middle" font-family="Pretendard" font-size="9.5" font-weight="700" fill="#E08A3C">주1회·평소 분리 보관</text>
+
+    <!-- 화살표 -->
+    <line x1="192" y1="120" x2="288" y2="82" stroke="#E08A3C" stroke-width="2.5" marker-end="url(#arrowG)"/>
+    <line x1="192" y1="150" x2="288" y2="188" stroke="#E08A3C" stroke-width="2.5" marker-end="url(#arrowG)"/>
+    <text x="232" y="95" font-family="Pretendard" font-size="9" fill="#5A6072">Hyper</text>
+    <text x="232" y="170" font-family="Pretendard" font-size="9" fill="#5A6072">Backup</text>
+
+    <!-- 안전망 라벨 -->
+    <rect x="520" y="95" width="230" height="80" rx="12" fill="#E8F6EF" stroke="#1F9D6B" stroke-width="2"/>
+    <text x="635" y="125" text-anchor="middle" font-family="Pretendard" font-size="12" font-weight="800" fill="#1F9D6B">데이터 안전 2겹 확보</text>
+    <text x="635" y="148" text-anchor="middle" font-family="Pretendard" font-size="9.5" fill="#5A6072">실수·랜섬웨어 → 버전 복원</text>
+    <text x="635" y="164" text-anchor="middle" font-family="Pretendard" font-size="9.5" fill="#5A6072">NAS 고장·화재 → USB로 복원</text>
+    <line x1="472" y1="135" x2="518" y2="135" stroke="#1F9D6B" stroke-width="2" marker-end="url(#arrow)"/>
+  </svg>
+  <figcaption>그림 10. 작업용 데이터를 ① NAS 내부 백업용과 ② USB 외장으로 각각 주 1회 백업 → 2겹 안전망</figcaption>
+  </figure>
+
+  <h3 class="sub">① NAS 내부 백업: 작업용 → 백업용 (주 1회)</h3>
+  <div class="steps">
+    <div class="step"><div class="stt">패키지 센터에서 Hyper Backup 설치</div>
+      DSM 바탕화면 → <kbd>패키지 센터</kbd> → <b>Hyper Backup</b> 검색 후 설치.</div>
+    <div class="step"><div class="stt">백업 작업 생성 → 대상 "로컬 폴더 &amp; USB"</div>
+      Hyper Backup 실행 → <b>+</b> → <b>"폴더 및 파일 데이터"</b> →
+      백업 대상 유형으로 <b>"로컬 폴더 &amp; USB"</b>를 선택하고, 위치를 <b>볼륨 2(백업용)</b>로 지정.</div>
+    <div class="step"><div class="stt">백업할 폴더 선택</div>
+      볼륨1의 공유폴더(설계도면·검토의견서·현장사진 등)를 모두 체크합니다.</div>
+    <div class="step"><div class="stt">일정: 매주 1회</div>
+      백업 일정에서 <b>주 1회</b> 지정(예: 매주 일요일 새벽 3시). 사용량이 적은 시간이 좋습니다.</div>
+    <div class="step"><div class="stt">버전 관리(중요)</div>
+      "버전 회전(Smart Recycle)"을 켜고 보관 버전 수를 정합니다(예: 최근 8주 + 월 단위 몇 개).
+      → 실수 삭제·랜섬웨어 시 <b>지난 시점으로 복원</b>할 수 있습니다.</div>
+  </div>
+
+  <h3 class="sub">② USB 외장 백업: 4TB 2개로 한 번 더 (주 1회)</h3>
+  <div class="steps">
+    <div class="step"><div class="stt">USB 외장 케이스를 NAS 뒷면 USB 3.0에 연결</div>
+      4TB 2개가 든 USB 도킹/케이스를 NAS USB 포트에 꽂습니다. DSM이 외장 디스크를 자동 인식합니다.</div>
+    <div class="step"><div class="stt">(처음 1회) 외장 디스크 포맷</div>
+      <kbd>제어판 → 외부 장치</kbd>에서 외장하드를 확인합니다. 새 하드면 포맷 안내를 따릅니다.</div>
+    <div class="step"><div class="stt">Hyper Backup 작업 하나 더 생성 → 대상 "로컬 폴더 &amp; USB(외장)"</div>
+      ①과 똑같이 만들되, 백업 위치를 <b>USB 외장하드</b>로 지정합니다.</div>
+    <div class="step"><div class="stt">일정: 주 1회</div>
+      예: 매주 토요일 밤. ①과 다른 요일로 두면 두 백업의 시점이 분산되어 더 안전합니다.</div>
+    <div class="step"><div class="stt">백업 끝나면 USB 분리 보관(권장)</div>
+      백업 완료 후 USB를 빼서 <b>따로 보관</b>하면, 랜섬웨어가 NAS를 덮쳐도 USB는 안전합니다("오프라인 백업").
+      가능하면 <b>사무실 등 다른 장소</b>에 두면 화재·도난까지 대비됩니다.</div>
+  </div>
+
+  <table class="tbl">
+    <tr><th class="c" style="width:60px">백업</th><th>대상</th><th>주기</th><th>막아주는 사고</th></tr>
+    <tr><td class="c">①</td><td>NAS 내부 백업용(디스크2)</td><td>주 1회 자동</td><td>실수 삭제·랜섬웨어·파일 손상(버전 복원)</td></tr>
+    <tr><td class="c">②</td><td>USB 외장 4TB×2</td><td>주 1회</td><td>NAS 본체 고장·도난·화재(오프라인 복원)</td></tr>
+  </table>
+
+  <div class="box ok">
+    <div class="bt">✅ 복원은 어떻게?</div>
+    <p style="margin:4px 0">파일을 잃었을 때 Hyper Backup에서 <b>"복원"</b>을 누르고 원하는 <b>시점(버전)</b>을 골라 되돌리면 됩니다.
+    NAS 본체가 통째로 고장났다면, 새 NAS에 Hyper Backup으로 USB 백업본을 통째 복원할 수 있습니다.</p>
+  </div>
+</section>
+
+<!-- ════ 11. 3-2-1 ════ -->
+<section class="block" id="c11">
+  <h2 class="sec"><span class="num">11</span>왜 이렇게까지? — 3-2-1 백업 원칙</h2>
+  <p class="sec-desc">백업의 세계 표준 규칙이 "3-2-1"입니다. 우리 구성이 왜 안전한지 한 장으로 이해해 보세요.</p>
+
+  <figure>
+  <svg viewBox="0 0 760 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="3-2-1 백업 규칙">
+    <rect x="30" y="40" width="220" height="150" rx="14" fill="#EEF1FB" stroke="#2D3A8C" stroke-width="2"/>
+    <text x="140" y="78" text-anchor="middle" font-family="Pretendard" font-size="40" font-weight="800" fill="#2D3A8C">3</text>
+    <text x="140" y="108" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="700" fill="#2D3A8C">개의 복사본</text>
+    <text x="140" y="140" text-anchor="middle" font-family="Pretendard" font-size="10.5" fill="#5A6072">원본(작업용)</text>
+    <text x="140" y="158" text-anchor="middle" font-family="Pretendard" font-size="10.5" fill="#5A6072">+ 내부백업 + USB백업</text>
+
+    <rect x="270" y="40" width="220" height="150" rx="14" fill="#FFF6EC" stroke="#E08A3C" stroke-width="2"/>
+    <text x="380" y="78" text-anchor="middle" font-family="Pretendard" font-size="40" font-weight="800" fill="#E08A3C">2</text>
+    <text x="380" y="108" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="700" fill="#E08A3C">종류의 매체</text>
+    <text x="380" y="140" text-anchor="middle" font-family="Pretendard" font-size="10.5" fill="#5A6072">NAS 내장 하드</text>
+    <text x="380" y="158" text-anchor="middle" font-family="Pretendard" font-size="10.5" fill="#5A6072">+ USB 외장 하드</text>
+
+    <rect x="510" y="40" width="220" height="150" rx="14" fill="#E8F6EF" stroke="#1F9D6B" stroke-width="2"/>
+    <text x="620" y="78" text-anchor="middle" font-family="Pretendard" font-size="40" font-weight="800" fill="#1F9D6B">1</text>
+    <text x="620" y="108" text-anchor="middle" font-family="Pretendard" font-size="13" font-weight="700" fill="#1F9D6B">개는 다른 장소</text>
+    <text x="620" y="140" text-anchor="middle" font-family="Pretendard" font-size="10.5" fill="#5A6072">USB를 사무실 등</text>
+    <text x="620" y="158" text-anchor="middle" font-family="Pretendard" font-size="10.5" fill="#5A6072">떨어진 곳에 보관</text>
+  </svg>
+  <figcaption>그림 11. 3-2-1 규칙 — 복사본 3개·매체 2종·1개는 다른 장소. 우리 구성이 정확히 이 원칙을 따릅니다</figcaption>
+  </figure>
+
+  <div class="box warn">
+    <div class="bt">⚠️ 꼭 기억할 것: "RAID는 백업이 아니다"</div>
+    <p style="margin:4px 0">흔한 오해입니다. RAID(미러링)는 디스크 한 개가 고장 나도 멈추지 않게 하는 <b>가용성</b> 장치일 뿐,
+    실수로 지우거나 랜섬웨어에 걸리면 그대로 복사되어 못 막습니다.
+    그래서 우리는 RAID 대신 <b>버전 관리되는 진짜 백업(①②)</b>을 택했습니다. 문서·도면 작업에는 이 편이 더 안전합니다.</p>
+  </div>
+
+  <div class="box tip">
+    <div class="bt">☁️ 더 욕심내면(선택): 클라우드 한 겹 더</div>
+    <p style="margin:4px 0">정말 중요한 핵심 폴더만이라도 클라우드(시놀로지 C2 Backup·구글드라이브 등)에 한 겹 더 두면,
+    집과 사무실이 동시에 사고를 당해도 데이터가 살아남습니다. 지금 단계에선 필수는 아닙니다.</p>
+  </div>
+</section>
+
+<!-- ════ 12. 보안 ════ -->
+<section class="block" id="c12">
+  <h2 class="sec"><span class="num">12</span>보안 설정 (꼭 해두기)</h2>
+  <p class="sec-desc">인터넷에 연결되는 NAS는 보안이 중요합니다. 아래 5가지만 켜두면 기본 방어가 됩니다. 5~10분이면 끝납니다.</p>
+
+  <table class="tbl">
+    <tr><th class="c" style="width:50px">#</th><th>설정</th><th>위치</th><th>효과</th></tr>
+    <tr><td class="c">1</td><td>2단계 인증(2FA)</td><td>개인 → 계정 → 2단계 인증</td><td>비번이 새도 휴대폰 코드 없이는 못 들어옴</td></tr>
+    <tr><td class="c">2</td><td>자동 차단</td><td>제어판 → 보안 → 계정</td><td>비번 여러 번 틀린 IP 자동 차단</td></tr>
+    <tr><td class="c">3</td><td>방화벽</td><td>제어판 → 보안 → 방화벽</td><td>불필요한 외부 접근 막기</td></tr>
+    <tr><td class="c">4</td><td>HTTPS 자동 연결</td><td>제어판 → 로그인 포털</td><td>통신 암호화</td></tr>
+    <tr><td class="c">5</td><td>보안 고문 실행</td><td>DSM → 보안 고문</td><td>취약점 자동 점검·권고</td></tr>
+  </table>
+
+  <div class="box ok">
+    <div class="bt">✅ 가장 중요한 하나만 고른다면</div>
+    <p style="margin:4px 0"><b>2단계 인증(2FA)</b>입니다. 관리자 계정에 반드시 켜두세요. 휴대폰 인증앱(Google Authenticator 등)으로 1분이면 설정됩니다.</p>
+  </div>
+
+  <div class="box warn">
+    <div class="bt">⚠️ 랜섬웨어 대비 핵심</div>
+    <ul class="clean" style="margin:4px 0">
+      <li>공유폴더 <b>휴지통</b>과 Btrfs <b>스냅샷</b>을 켜둡니다(7·6장).</li>
+      <li>USB 백업(②)은 끝나면 <b>분리</b>해 두세요. 연결돼 있지 않은 백업은 랜섬웨어가 건드릴 수 없습니다.</li>
+      <li>관리자 계정 이름을 <code>admin</code>으로 두지 마세요.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ════ 13. 유지관리·FAQ ════ -->
+<section class="block" id="c13">
+  <h2 class="sec"><span class="num">13</span>유지관리 체크리스트 · 자주 묻는 질문</h2>
+  <p class="sec-desc">설치 후에는 가끔 상태만 확인하면 됩니다. 주기별 점검표와 초보자가 자주 겪는 상황을 정리했습니다.</p>
+
+  <h3 class="sub">주기별 점검표</h3>
+  <table class="tbl">
+    <tr><th class="c" style="width:90px">주기</th><th>할 일</th></tr>
+    <tr><td class="c">매주</td><td>백업(①②)이 정상 완료됐는지 알림 확인. USB 백업 후 분리 보관</td></tr>
+    <tr><td class="c">매월</td><td>저장소 관리자에서 디스크 상태(정상/경고) 확인. 남은 용량 점검</td></tr>
+    <tr><td class="c">분기</td><td>DSM·패키지 업데이트 적용. 복원 테스트(파일 1개 되살려 보기)</td></tr>
+    <tr><td class="c">연 1회</td><td>USB 백업본으로 전체 복원이 되는지 점검. 비밀번호 변경</td></tr>
+  </table>
+
+  <h3 class="sub">자주 묻는 질문</h3>
+
+  <div class="box note">
+    <div class="bt">Q. 작업용 디스크(디스크1)가 고장 나면요?</div>
+    <p style="margin:4px 0">A. 새 4TB 하드로 교체한 뒤, Hyper Backup에서 <b>백업용(②/①)으로부터 복원</b>하면 됩니다.
+    마지막 백업 시점까지의 데이터가 돌아옵니다. (그래서 중요한 작업 직후엔 수동 백업을 한 번 돌려두면 안심입니다)</p>
+  </div>
+
+  <div class="box note">
+    <div class="bt">Q. 백업용 디스크(디스크2)가 고장 나면요?</div>
+    <p style="margin:4px 0">A. 작업용 데이터는 멀쩡합니다. 새 하드로 교체하고 백업 작업을 다시 돌리면 복구됩니다. USB 백업(②)도 있으니 이중 안전망입니다.</p>
+  </div>
+
+  <div class="box note">
+    <div class="bt">Q. 사무실에서 도면을 열면 너무 느려요.</div>
+    <p style="margin:4px 0">A. 대용량 도면은 <b>Synology Drive로 PC에 동기화</b>해 두면 로컬에서 빠르게 열립니다(작업 후 자동 업로드).
+    QuickConnect가 느리면 향후 DDNS·VPN으로 직접 연결을 고려하세요(8장).</p>
+  </div>
+
+  <div class="box note">
+    <div class="bt">Q. 용량이 부족해지면요?</div>
+    <p style="margin:4px 0">A. DS225+는 2베이라 내부 확장은 어렵습니다. 더 큰 용량(8TB·12TB) 하드로 교체하거나,
+    USB 외장 용량을 키우는 방법이 있습니다. 처음부터 여유를 두려면 8TB 하드를 고려해 보세요.</p>
+  </div>
+
+  <div class="box note">
+    <div class="bt">Q. WD Red Plus를 끼웠더니 "비호환" 경고가 떠요.</div>
+    <p style="margin:4px 0">A. DSM이 7.3 미만일 가능성이 큽니다. <kbd>제어판 → 업데이트 및 복원</kbd>에서 <b>7.3 이상으로 업데이트</b>하면 경고가 사라집니다(2장).</p>
+  </div>
+
+  <div class="box tip">
+    <div class="bt">📞 막히면</div>
+    <p style="margin:4px 0">시놀로지 <b>지식 센터(kb.synology.com)</b>에 한국어 단계별 가이드가 잘 정리돼 있습니다.
+    구입처(국내 정식 총판)의 초기설치 지원 서비스를 활용하는 것도 방법입니다.</p>
+  </div>
+</section>
+
+<!-- ════ 요약 ════ -->
+<section class="block">
+  <h2 class="sec"><span class="num">✓</span>최종 구성 요약</h2>
+  <table class="tbl">
+    <tr><th>항목</th><th>구성</th></tr>
+    <tr><td>본체</td><td>Synology DS225+ (2베이) · DSM 7.3 이상</td></tr>
+    <tr><td>작업용</td><td>디스크1 = WD Red Plus 4TB · 볼륨1(Basic·Btrfs) · 메인 작업 공간</td></tr>
+    <tr><td>1차 백업</td><td>디스크2 = WD Red Plus 4TB · 볼륨2 · 작업용→백업용 <b>주 1회 자동</b>(버전관리)</td></tr>
+    <tr><td>2차 백업</td><td>USB 외장 4TB×2 · <b>주 1회</b> · 완료 후 분리·타 장소 보관</td></tr>
+    <tr><td>원격 접속</td><td>QuickConnect (<code>quickconnect.to/내ID</code>)</td></tr>
+    <tr><td>모바일</td><td>Synology Drive + Synology Photos</td></tr>
+    <tr><td>보안</td><td>2단계 인증 · 자동 차단 · 방화벽 · HTTPS · 보안 고문</td></tr>
+    <tr><td>백업 원칙</td><td>3-2-1 충족 (복사본 3 · 매체 2종 · 1개는 다른 장소)</td></tr>
+  </table>
+  <div class="box ok">
+    <div class="bt">🎯 한 문장 요약</div>
+    <p style="margin:4px 0">작업은 <b>디스크1</b>에서 하고, <b>디스크2(주1회)</b>와 <b>USB 외장(주1회)</b>으로 2겹 백업하며,
+    <b>QuickConnect</b>로 사무실·모바일에서 접속하는, 버전 복원까지 되는 안전한 개인 클라우드입니다.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="brand">MANMIN Engineering Platform</div>
+  <div>Synology DS225+ NAS 구축 설명서 · 작업/백업 분리 구성 · DSM 7.3 기준 (2026.06)</div>
+  <div style="margin-top:8px">
+    <a href="https://manminkim-eng.github.io/KIMMANMIN/">엔지니어링 플랫폼</a> ·
+    <a href="https://blog.naver.com/manmin72">네이버 블로그</a> ·
+    <a href="https://www.youtube.com/@김만민-x8p">유튜브</a>
+  </div>
+  <div style="margin-top:10px;font-size:11.5px;color:#7A80A8">
+    ※ 모델 사양·정책은 변경될 수 있습니다. 하드 구입 전 호환성 목록과 현재 시세를 확인하세요.
+  </div>
+</footer>
+
+<button class="topbtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="맨 위로">↑</button>
+
+</body>
+</html>
