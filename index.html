@@ -168,7 +168,7 @@
     <span>🔌 USB 외장 4TB × 2 (2차백업)</span>
     <span>🌐 원격·모바일 접속</span>
   </div>
-  <div class="meta">작성: MANMIN Engineering Platform · 기준 DSM 7.3 (2025.10) · 2026.06</div>
+  <div class="meta">작성: MANMIN Engineering Platform · 실제 설치 기록(As-Built) 포함 · DSM 7.3.2 기준 · 2026.06</div>
 </header>
 
 <!-- ════ 목차 ════ -->
@@ -176,21 +176,136 @@
   <h2 class="sec"><span class="num">📋</span>전체 목차</h2>
   <p class="sec-desc">총 14개 장. 위에서부터 순서대로 따라 하면 됩니다. 각 장 제목을 누르면 바로 이동합니다.</p>
   <nav class="toc">
+    <a href="#asbuilt" style="border-color:var(--gold);background:var(--tipbg)"><b style="background:var(--gold-d)">★</b>실제 설치 기록 (As-Built)</a>
     <a href="#c0"><b>0</b>한눈에 보는 전체 구성</a>
     <a href="#c1"><b>1</b>준비물 체크리스트</a>
     <a href="#c2"><b>2</b>⚠️ 꼭 알아야 할 호환성</a>
     <a href="#c3"><b>3</b>하드디스크 장착</a>
     <a href="#c4"><b>4</b>전원·네트워크 연결</a>
     <a href="#c5"><b>5</b>DSM 설치 (운영체제)</a>
-    <a href="#c6"><b>6</b>저장소(RAID 1) 구성</a>
+    <a href="#c6"><b>6</b>저장소(작업/백업 분리)</a>
     <a href="#c7"><b>7</b>공유폴더·사용자 설정</a>
-    <a href="#c8"><b>8</b>사무실 원격 접속</a>
+    <a href="#c8"><b>8</b>사무실·PC 원격 접속</a>
     <a href="#c9"><b>9</b>모바일 앱 열람</a>
     <a href="#c10"><b>10</b>⭐ 백업 환경 구축</a>
     <a href="#c11"><b>11</b>3-2-1 백업 개념</a>
     <a href="#c12"><b>12</b>보안 설정</a>
     <a href="#c13"><b>13</b>유지관리·FAQ</a>
   </nav>
+</section>
+
+<!-- ════ As-Built 실제 설치 기록 ════ -->
+<section class="block" id="asbuilt" style="border:2px solid var(--gold)">
+  <h2 class="sec"><span class="num" style="background:var(--gold-d)">★</span>실제 설치 기록 (As-Built Record)</h2>
+  <p class="sec-desc">아래는 이 NAS에 <b>실제로 적용된 설정값</b>을 시공 기록처럼 정리한 것입니다. 보안을 위해 개인 계정·접속 ID·이메일 등은 <code>***</code>로 가렸습니다. 재설치·점검 시 이 표를 기준으로 확인하세요.</p>
+
+  <div class="box note">
+    <div class="bt">📋 설치 개요</div>
+    <table class="tbl" style="margin-top:8px">
+      <tr><th style="width:160px">항목</th><th>실제 적용값</th></tr>
+      <tr><td>모델</td><td>Synology DS225+ (2베이)</td></tr>
+      <tr><td>DSM 버전</td><td>DSM 7.3.2-86009 Update 3 <span class="tag g">최신·호환 OK</span></td></tr>
+      <tr><td>서버 이름</td><td><code>***-NAS</code></td></tr>
+      <tr><td>구성 방식</td><td>작업용 / 백업용 <b>분리</b> (RAID 미사용, 디스크별 Basic)</td></tr>
+      <tr><td>설치 완료일</td><td>2026-06-14</td></tr>
+      <tr><td>관리자 계정</td><td><code>***</code> (2단계 인증 적용)</td></tr>
+    </table>
+  </div>
+
+  <h3 class="sub">A-1. 저장소 구성 (실제)</h3>
+  <table class="tbl">
+    <tr><th>디스크</th><th>스토리지 풀</th><th>볼륨</th><th>유형 / 파일시스템</th><th>역할</th></tr>
+    <tr><td>드라이브 1 · WD Red Plus 4TB</td><td>스토리지 풀 1</td><td>볼륨 1</td><td>Basic / Btrfs · 암호화 안 함</td><td><span class="tag g">작업용</span></td></tr>
+    <tr><td>드라이브 2 · WD Red Plus 4TB</td><td>스토리지 풀 2</td><td>볼륨 2</td><td>Basic / Btrfs · 암호화 안 함</td><td><span class="tag o">백업용</span></td></tr>
+  </table>
+
+  <h3 class="sub">A-2. 공유폴더 구성 (실제)</h3>
+  <table class="tbl">
+    <tr><th>공유폴더</th><th>위치</th><th>휴지통</th><th>용도</th></tr>
+    <tr><td>MIN-A</td><td>볼륨 1 (작업용)</td><td class="c">✓</td><td>외장하드 1파티션 자료</td></tr>
+    <tr><td>MIN-B</td><td>볼륨 1 (작업용)</td><td class="c">✓</td><td>CAD·감리·입찰 등 7개 폴더</td></tr>
+    <tr><td>백업저장소</td><td>볼륨 2 (백업용)</td><td class="c">–</td><td>Hyper Backup 대상 (직접 작업 안 함)</td></tr>
+  </table>
+
+  <h3 class="sub">A-3. 자료 이관 (외장하드 → NAS, 복사)</h3>
+  <table class="tbl">
+    <tr><th>원본 (USB 외장)</th><th>대상 (NAS)</th><th>내용</th></tr>
+    <tr><td>usbshare1-1</td><td>MIN-A</td><td>외장하드 1파티션 전체</td></tr>
+    <tr><td>usbshare1-2</td><td>MIN-B</td><td>1.CAD작업도면 · 2.감리자료 · 3.입찰자료 · 4.등등자료 · 5.안전진단 · 6.건축심의 · 15.신광교회 (7개)</td></tr>
+  </table>
+  <div class="box tip" style="margin-top:8px">
+    <div class="bt">ℹ️ 이관 방식</div>
+    <p style="margin:4px 0"><b>이동이 아닌 복사</b>로 진행 — 원본 외장하드는 첫 백업 1회 완료 전까지 보관. <code>$RECYCLE.BIN</code>·<code>System Volume Information</code>은 제외.</p>
+  </div>
+
+  <h3 class="sub">A-4. 백업 작업 (Hyper Backup, 실제)</h3>
+  <table class="tbl">
+    <tr><th style="width:160px">항목</th><th>실제 적용값</th></tr>
+    <tr><td>작업 이름</td><td>Local Storage 1</td></tr>
+    <tr><td>백업 원본</td><td>볼륨 1 · MIN-A, MIN-B</td></tr>
+    <tr><td>백업 대상</td><td>볼륨 2 · 백업저장소</td></tr>
+    <tr><td>일정</td><td>매주 <b>일요일 03:00</b> (주 1회 자동)</td></tr>
+    <tr><td>버전 방식</td><td>여러 버전 · Smart Recycle (최대 256)</td></tr>
+    <tr><td>무결성 검사</td><td>매주 일요일 05:00 · 데이터 검사(30분 미만)</td></tr>
+    <tr><td>백업 데이터 압축</td><td>활성화</td></tr>
+    <tr><td>클라이언트측 암호화</td><td>안 함 (키 분실 위험 회피)</td></tr>
+    <tr><td>작업 알림</td><td>활성화</td></tr>
+  </table>
+
+  <h3 class="sub">A-5. 원격 접속 · 모바일 (실제)</h3>
+  <table class="tbl">
+    <tr><th style="width:160px">항목</th><th>실제 적용값</th></tr>
+    <tr><td>QuickConnect ID</td><td><code>***.***</code> (접속: <code>quickconnect.to/***.***</code>)</td></tr>
+    <tr><td>Synology Drive Server</td><td>설치 (볼륨 1)</td></tr>
+    <tr><td>활성화 팀 폴더</td><td>내 파일(home) · MIN-A · MIN-B</td></tr>
+    <tr><td>팀폴더 버전 제어</td><td>최대 8개 / 30일 / 주기적 회전</td></tr>
+    <tr><td>비활성 유지</td><td>백업저장소 · homes (의도된 설정)</td></tr>
+    <tr><td>모바일 앱(핵심)</td><td>Synology Drive · Photos · Secure SignIn</td></tr>
+    <tr><td>모바일 앱(보조)</td><td>DS finder · DS file · Active Insight</td></tr>
+    <tr><td>PC 접속(권장)</td><td>집=네트워크 드라이브(Z:) · 회사(외부)=Drive Client 자동연결 · 구형=브라우저</td></tr>
+    <tr><td>Drive Client 요구사항</td><td>Windows 10 (2004) 이상 · 낮으면 브라우저(File Station) 사용</td></tr>
+  </table>
+
+  <h3 class="sub">A-6. 보안 설정 (실제)</h3>
+  <table class="tbl">
+    <tr><th style="width:160px">항목</th><th>실제 적용값</th></tr>
+    <tr><td>2단계 인증(2FA)</td><td>활성화 · Synology Secure SignIn (관리자 계정 <code>***</code>)</td></tr>
+    <tr><td>Adaptive MFA</td><td>관리자 그룹 활성화</td></tr>
+    <tr><td>자동 차단</td><td>5회 실패 / 5분 이내 → IP 차단</td></tr>
+    <tr><td>이메일 알림</td><td>활성화 · 규칙 Warning · 수신 <code>***@***.***</code></td></tr>
+    <tr><td>보안 고문</td><td>기준 "가정 및 개인용" (스캔 마무리 예정)</td></tr>
+  </table>
+
+  <h3 class="sub">A-7. 진행 현황</h3>
+  <table class="tbl">
+    <tr><th style="width:60px" class="c">상태</th><th>작업</th></tr>
+    <tr><td class="c"><span class="tag g">완료</span></td><td>저장소 구성 (볼륨1 작업 / 볼륨2 백업)</td></tr>
+    <tr><td class="c"><span class="tag g">완료</span></td><td>공유폴더 (MIN-A · MIN-B · 백업저장소)</td></tr>
+    <tr><td class="c"><span class="tag g">완료</span></td><td>외장하드 자료 이관 (복사)</td></tr>
+    <tr><td class="c"><span class="tag g">완료</span></td><td>NAS 내부 백업 작업 설정 (볼륨1→볼륨2, 주1회)</td></tr>
+    <tr><td class="c"><span class="tag g">완료</span></td><td>보안 (2FA · Adaptive MFA · 자동차단 · 이메일 알림)</td></tr>
+    <tr><td class="c"><span class="tag g">완료</span></td><td>Synology Drive Server 설치 + MIN-A·MIN-B 팀폴더 활성화</td></tr>
+    <tr><td class="c"><span class="tag g">완료</span></td><td>모바일 앱 설치 (Drive · Photos · Secure SignIn 등)</td></tr>
+    <tr><td class="c"><span class="tag o">대기</span></td><td>첫 백업 1회 완료 확인</td></tr>
+    <tr><td class="c"><span class="tag o">대기</span></td><td>보안 고문 스캔 결과 처리</td></tr>
+    <tr><td class="c"><span class="tag o">대기</span></td><td>USB 외장 2차 백업 (백업용 외장하드 준비 후)</td></tr>
+    <tr><td class="c"><span class="tag o">대기</span></td><td>원본 외장하드 정리 (첫 백업 완료 후)</td></tr>
+  </table>
+
+  <div class="box warn">
+    <div class="bt">⚠️ 남은 작업 메모</div>
+    <ul class="clean" style="margin:4px 0">
+      <li><b>USB 2차 백업</b>: 백업 전용 외장하드 연결 → Hyper Backup 작업 추가(주1회·다른 요일) → 완료 후 분리 보관.</li>
+      <li><b>원본 외장하드</b>: NAS 첫 백업 1회 완료를 확인한 뒤에만 정리(그 전까지는 유일한 원본 보험).</li>
+      <li><b>보안 고문</b>: 스캔 결과의 빨강(위험) 항목 우선 처리 — 흔히 <code>admin</code> 계정 비활성화 권고.</li>
+    </ul>
+  </div>
+
+  <div class="box ok">
+    <div class="bt">🔐 개인정보 마스킹 안내</div>
+    <p style="margin:4px 0">이 문서의 <code>***</code> 표시는 서버명·관리자 계정·QuickConnect ID·이메일 등 <b>외부 공개 시 보안에 영향을 줄 수 있는 값</b>을 가린 것입니다.
+    GitHub Pages 등 공개 위치에 올릴 때 안전하며, 실제 값은 본인만 알고 있으면 됩니다.</p>
+  </div>
 </section>
 
 <!-- ════ 0. 전체 구성 ════ -->
@@ -670,9 +785,9 @@
     <div class="step"><div class="stt">"QuickConnect 활성화" 체크</div>
       Synology 계정으로 로그인(5장에서 만든 계정)합니다.</div>
     <div class="step"><div class="stt">QuickConnect ID 정하기</div>
-      예) <code>manmin-nas</code>. 이 ID가 곧 접속 주소가 됩니다.</div>
+      예) <code>my-nas</code> 처럼 영문·숫자로. 이 ID가 곧 접속 주소가 됩니다.</div>
     <div class="step"><div class="stt">사무실에서 접속 테스트</div>
-      사무실 브라우저에 <code>quickconnect.to/manmin-nas</code> 입력 → 로그인하면 집 NAS의 DSM 화면이 그대로 열립니다.</div>
+      사무실 브라우저에 <code>quickconnect.to/내ID</code> 입력 → 로그인하면 집 NAS의 DSM 화면이 그대로 열립니다.</div>
   </div>
 
   <h3 class="sub">사무실 PC에서 "내 컴퓨터 드라이브처럼" 쓰기</h3>
@@ -690,6 +805,60 @@
     <div class="bt">🔒 속도가 더 필요하면(고급)</div>
     <p style="margin:4px 0">QuickConnect는 편하지만 중계 방식이라 속도가 다소 제한될 수 있습니다.
     빠른 대용량 전송이 필요하면 나중에 <b>DDNS + 포트포워딩</b>이나 <b>VPN</b>을 쓸 수 있는데, 초보 단계에선 QuickConnect로 충분합니다.</p>
+  </div>
+
+  <h3 class="sub">PC에서 쓰는 방법 — 집 / 회사 구분</h3>
+  <p>PC는 탐색기에서 드라이브처럼 연결하거나, 자동 동기화 프로그램을 쓸 수 있습니다. <b>같은 네트워크냐, 외부냐</b>에 따라 방법이 다릅니다.</p>
+  <table class="tbl">
+    <tr><th>방법</th><th>외부(다른 네트워크)</th><th>부팅 자동연결</th><th class="c">적합</th></tr>
+    <tr><td>네트워크 드라이브(Z:)</td><td>✗ 같은 네트워크에서만</td><td>△ 끊김 잦음</td><td class="c">집 PC</td></tr>
+    <tr><td>Synology Drive Client</td><td>✅ QuickConnect로 어디서나</td><td>✅ 자동</td><td class="c">회사 PC ★</td></tr>
+    <tr><td>브라우저(File Station)</td><td>✅ 어디서나</td><td>– 수동 접속</td><td class="c">구형 PC</td></tr>
+  </table>
+
+  <h4 style="font-weight:700;color:var(--navy);margin:18px 0 8px">① 집 PC — 네트워크 드라이브(Z:) 연결</h4>
+  <div class="steps">
+    <div class="step"><div class="stt">NAS 내부 IP 확인</div>
+      DSM → <kbd>제어판 → 네트워크 → 네트워크 인터페이스</kbd>에서 IP 확인 (예: <code>192.168.x.x</code>)</div>
+    <div class="step"><div class="stt">탐색기에서 연결</div>
+      탐색기 → <b>내 PC</b> 우클릭 → <b>네트워크 드라이브 연결</b> → 드라이브 <code>Z:</code> →
+      폴더에 <code>\\192.168.x.x\MIN-A</code> 입력 → "로그인 시 다시 연결" 체크 → 마침 → 계정 로그인</div>
+  </div>
+
+  <h4 style="font-weight:700;color:var(--navy);margin:18px 0 8px">② 회사 PC(외부) — Drive Client 자동연결</h4>
+  <div class="steps">
+    <div class="step"><div class="stt">Drive Client 설치</div>
+      synology.com 다운로드 센터 → 모델 DS225+ → <b>Synology Drive Client</b> 설치</div>
+    <div class="step"><div class="stt">처음 한 번만 인증</div>
+      서버에 <code>***.***</code>(QuickConnect ID) → 아이디·비밀번호 → 2단계 인증 코드 →
+      <b>"로그인 정보 저장"</b> 체크 (이후 자동)</div>
+    <div class="step"><div class="stt">동기화 폴더 지정</div>
+      "동기화 작업" → NAS의 <b>MIN-A·MIN-B</b> ↔ PC 폴더(예: <code>C:\NAS</code>) 연결</div>
+    <div class="step"><div class="stt">부팅 시 자동 실행</div>
+      Drive Client → 설정 → 일반 → <b>"시스템 시작 시 실행"</b> 체크 → 부팅하면 자동 연결·동기화</div>
+  </div>
+
+  <div class="box warn">
+    <div class="bt">⚠️ 회사 PC Windows 버전 확인 (중요)</div>
+    <p style="margin:4px 0">Synology Drive Client는 <b>Windows 10 버전 2004 이상</b>에서만 작동합니다(ARM판·Windows Server 제외, macOS는 12 이상). 회사 PC가 낮으면 설치가 안 됩니다.</p>
+    <table class="tbl" style="margin-top:8px">
+      <tr><th>회사 PC Windows</th><th class="c">Drive Client</th><th>대처</th></tr>
+      <tr><td>Windows 11 / 10(2004↑)</td><td class="c"><span class="tag g">가능</span></td><td>그대로 설치</td></tr>
+      <tr><td>Windows 10 (구버전)</td><td class="c"><span class="tag o">조건부</span></td><td>윈도우 업데이트 후</td></tr>
+      <tr><td>Windows 7 / 8</td><td class="c"><span class="tag r">불가</span></td><td>아래 브라우저 사용</td></tr>
+    </table>
+    <p style="margin:8px 0 0"><b>버전 확인:</b> <kbd>Win + R</kbd> → <code>winver</code> 입력 → 엔터</p>
+  </div>
+
+  <h4 style="font-weight:700;color:var(--navy);margin:18px 0 8px">③ 구형 PC — 브라우저로 접속 (윈도우 무관)</h4>
+  <p>Drive Client가 안 깔리는 PC라도, 크롬·엣지만 있으면 NAS를 쓸 수 있습니다.
+  주소창에 <code>quickconnect.to/***.***</code> 입력 → 로그인 → <b>File Station</b>에서 파일 열람·업로드.
+  자동 동기화는 안 되지만 열람·업로드는 충분합니다.</p>
+
+  <div class="box tip">
+    <div class="bt">🔐 "부팅 시 암호 인증"은 Windows 로그인 암호로</div>
+    <p style="margin:4px 0">회사 PC 보안은 — NAS는 자동 연결(편의)하되, <b>Windows 로그인 암호</b>로 PC 자체를 잠그는 게 가장 깔끔합니다.
+    자리 비울 땐 <kbd>Win + L</kbd>로 잠금. 여러 사람이 쓰는 공용 PC면 자동 로그인 저장은 피하고 매번 수동 로그인하세요.</p>
   </div>
 </section>
 
@@ -710,7 +879,7 @@
     <div class="step"><div class="stt">앱 설치 후 실행</div>
       <b>Synology Drive</b> 앱을 설치하고 엽니다.</div>
     <div class="step"><div class="stt">주소에 QuickConnect ID 입력</div>
-      서버 주소 칸에 <code>manmin-nas</code>(8장의 ID) 입력 → 아이디·비밀번호 로그인.</div>
+      서버 주소 칸에 <code>***.***</code>(QuickConnect ID) 입력 → 아이디·비밀번호 로그인.</div>
     <div class="step"><div class="stt">끝 — 바로 열람</div>
       작업용 볼륨의 공유폴더들이 그대로 보입니다. 현장에서 도면·문서를 바로 확인할 수 있습니다.</div>
   </div>
